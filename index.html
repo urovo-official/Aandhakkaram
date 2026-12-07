@@ -1,256 +1,318 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050706">
-<title>Aandhakkaram — 3D Horror</title>
+<title>Aandhakkaram — The Tharavadu</title>
 <style>
-  :root { --red:#a41420; --glass:rgba(8,10,12,.58); --line:rgba(235,235,235,.42); }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { margin:0; width:100%; height:100%; overflow:hidden; background:#020403; color:#fff; font-family:Arial, sans-serif; touch-action:none; }
-  #game { position:fixed; inset:0; width:100%; height:100%; display:block; }
-  #vignette { position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center, transparent 35%,rgba(0,0,0,.42) 100%); }
-  #top { position:fixed; left:3%; right:3%; top:2.5%; display:flex; justify-content:space-between; align-items:flex-start; pointer-events:none; }
-  #logo { font-family:Georgia,serif; font-size:clamp(23px,4vw,44px); font-weight:bold; font-style:italic; letter-spacing:1px; color:#eee; text-shadow:2px 3px 0 #750b13,0 0 18px #9c111b; }
-  #pause { pointer-events:auto; width:clamp(42px,6vw,62px); height:clamp(42px,6vw,62px); border:1px solid #9d3037; border-radius:50%; background:rgba(0,0,0,.62); color:#fff; font-size:22px; }
-  #status { position:fixed; left:3%; bottom:4%; display:flex; align-items:center; gap:12px; pointer-events:none; }
-  #heart { font-size:27px; color:#eee; text-shadow:0 0 10px #a41420; }
-  #health { width:clamp(100px,24vw,310px); height:10px; border:1px solid #77212a; background:#18090b; transform:skewX(-18deg); overflow:hidden; }
-  #healthFill { width:100%; height:100%; background:linear-gradient(90deg,#650812,#e01c2c); box-shadow:0 0 12px #c20e20; }
-  #items { position:fixed; right:3%; bottom:4%; font-size:clamp(13px,2vw,19px); letter-spacing:2px; text-shadow:0 2px 6px #000; pointer-events:none; }
-  .control { position:fixed; border:1.5px solid var(--line); border-radius:50%; background:radial-gradient(circle at 35% 28%,rgba(90,90,90,.34),rgba(0,0,0,.66) 68%); box-shadow:0 0 0 3px rgba(0,0,0,.2), inset 0 0 18px rgba(255,255,255,.06); touch-action:none; user-select:none; }
-  .control.red { border-color:rgba(190,35,48,.9); box-shadow:0 0 14px rgba(156,13,27,.36), inset 0 0 16px rgba(255,255,255,.05); }
-  #moveBase { width:clamp(118px,22vw,184px); height:clamp(118px,22vw,184px); left:5%; bottom:13%; }
-  #lookBase { width:clamp(118px,22vw,184px); height:clamp(118px,22vw,184px); right:13%; bottom:13%; }
-  .knob { position:absolute; width:42%; height:42%; left:29%; top:29%; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:radial-gradient(circle at 35% 30%,#777, #242629 70%); box-shadow:0 2px 12px #000, inset 0 0 8px rgba(255,255,255,.18); }
-  .arrow { position:absolute; color:#ddd; font-size:clamp(13px,2vw,20px); text-shadow:0 2px 4px #000; }
-  .up{top:5%;left:47%}.down{bottom:5%;left:47%}.left{left:5%;top:44%}.right{right:5%;top:44%}
-  .roundBtn { position:fixed; width:clamp(48px,7vw,68px); height:clamp(48px,7vw,68px); border-radius:50%; border:1.5px solid var(--line); background:rgba(0,0,0,.6); color:#fff; font-size:clamp(21px,3vw,29px); display:grid; place-items:center; box-shadow:0 0 12px rgba(0,0,0,.7); touch-action:none; }
-  #sprint { left:5.7%; bottom:48%; }
-  #vision { right:5.5%; bottom:48%; }
-  #crouch { right:5.5%; bottom:28%; }
-  #interact { right:5.5%; bottom:10%; }
-  #hint { position:fixed; left:50%; bottom:5%; transform:translateX(-50%); padding:8px 13px; border:1px solid rgba(255,255,255,.2); border-radius:18px; background:rgba(0,0,0,.55); font-size:12px; color:#ddd; text-align:center; pointer-events:none; max-width:48%; }
-  #startScreen,#pauseScreen { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at center,rgba(22,22,20,.68),rgba(0,0,0,.96)); text-align:center; padding:24px; }
-  .panel { width:min(540px,92vw); border:1px solid rgba(175,30,42,.55); background:rgba(4,6,5,.82); padding:28px 24px; box-shadow:0 0 45px rgba(120,0,10,.18); }
-  .panel h1 { margin:0 0 8px; font:italic bold clamp(34px,7vw,60px) Georgia,serif; color:#eee; text-shadow:3px 3px #740b13; }
-  .panel p { color:#c5c5c5; line-height:1.5; font-size:14px; }
-  .mainBtn { margin-top:12px; border:1px solid #b52b38; color:#fff; background:linear-gradient(135deg,#650a13,#1a080b); padding:13px 30px; font-size:15px; letter-spacing:2px; }
-  #pauseScreen { display:none; }
-  #rotate { display:none; position:fixed; inset:0; z-index:20; background:#050706; color:#eee; align-items:center; justify-content:center; text-align:center; padding:30px; }
-  @media (orientation:portrait) {
-    #rotate { display:flex; }
-    #startScreen,#pauseScreen { display:none !important; }
-  }
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030504;color:#fff;font-family:Arial,sans-serif;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 35%,rgba(0,0,0,.5))}
+#top{position:fixed;top:2.5%;left:3%;right:3%;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#logo{font:italic bold clamp(25px,4vw,46px) Georgia,serif;text-shadow:2px 3px #730d16,0 0 20px #a20d1c}
+button{color:white;cursor:pointer}
+#pause{pointer-events:auto;width:clamp(42px,6vw,60px);height:clamp(42px,6vw,60px);border:1px solid #8e2630;border-radius:50%;background:#080909c9;font-size:22px}
+#moveBase,#lookBase{position:fixed;width:clamp(118px,21vw,180px);height:clamp(118px,21vw,180px);bottom:12%;border:1.5px solid #aaa9;border-radius:50%;background:radial-gradient(circle,#3337,#000b 70%);box-shadow:inset 0 0 20px #ffffff0c,0 0 0 4px #0005;touch-action:none}
+#moveBase{left:5%}#lookBase{right:13%;border-color:#ad303c}
+.knob{position:absolute;width:42%;height:42%;left:29%;top:29%;border-radius:50%;border:1px solid #aaa9;background:radial-gradient(circle at 35% 25%,#888,#292929 75%);box-shadow:0 2px 14px #000}
+.arrow{position:absolute;color:#ddd;font-size:18px}.u{top:5%;left:47%}.d{bottom:5%;left:47%}.l{left:5%;top:44%}.r{right:5%;top:44%}
+.action{position:fixed;width:clamp(48px,7vw,66px);height:clamp(48px,7vw,66px);border-radius:50%;border:1px solid #aaa9;background:#050606bd;font-size:24px;display:grid;place-items:center;touch-action:none;box-shadow:0 0 12px #000}
+#sprint{left:5.5%;bottom:47%}#torch{right:5.5%;bottom:47%}#crouch{right:5.5%;bottom:28%}#interact{right:5.5%;bottom:10%}
+#hint{position:fixed;left:50%;bottom:4%;transform:translateX(-50%);padding:8px 14px;border-radius:20px;background:#0009;border:1px solid #ffffff24;color:#ddd;font-size:12px;text-align:center;max-width:45%;pointer-events:none}
+#counter{position:fixed;right:3%;bottom:3%;font-size:13px;letter-spacing:2px;text-shadow:0 2px 8px #000;pointer-events:none}
+#health{position:fixed;left:3%;bottom:4%;width:clamp(90px,18vw,220px);height:8px;background:#27090c;border:1px solid #9c3038;pointer-events:none}#health span{display:block;width:100%;height:100%;background:#bb1727}
+.overlay{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse,#171a17d9,#000f);padding:20px;text-align:center}
+.panel{width:min(540px,94vw);padding:28px 22px;background:#050706ed;border:1px solid #9c2632;box-shadow:0 0 55px #63091444}
+.panel h1{font:italic bold clamp(34px,7vw,58px) Georgia,serif;margin:0;text-shadow:3px 3px #740b13}
+.panel p{font-size:14px;line-height:1.55;color:#c6c6c6}
+.main{padding:13px 25px;background:linear-gradient(130deg,#720b17,#170609);border:1px solid #b52b38;letter-spacing:2px}
+#pauseScreen{display:none}
+#rotate{display:none;position:fixed;inset:0;z-index:20;background:#050706;align-items:center;justify-content:center;text-align:center;padding:25px}
+@media(orientation:portrait){#rotate{display:flex}.overlay{display:none!important}}
 </style>
 </head>
 <body>
-<canvas id="game"></canvas><div id="vignette"></div>
+<div id="vignette"></div>
 <div id="top"><div id="logo">Aandhakkaram</div><button id="pause">Ⅱ</button></div>
-<div id="status"><span id="heart">♥</span><div id="health"><div id="healthFill"></div></div></div>
-<div id="items">▣ &nbsp;<span id="itemCount">0</span> / 5</div>
-<div id="moveBase" class="control"><span class="arrow up">▲</span><span class="arrow down">▼</span><span class="arrow left">◀</span><span class="arrow right">▶</span><div class="knob" id="moveKnob"></div></div>
-<div id="lookBase" class="control red"><span class="arrow up">▲</span><span class="arrow down">▼</span><span class="arrow left">◀</span><span class="arrow right">▶</span><div class="knob" id="lookKnob"></div></div>
-<button id="sprint" class="roundBtn">➤</button>
-<button id="vision" class="roundBtn">◉</button>
-<button id="crouch" class="roundBtn">♟</button>
-<button id="interact" class="roundBtn">✋</button>
-<div id="hint">Explore the tharavadu. Find the 5 lost lamps.</div>
-
-<div id="startScreen"><div class="panel"><h1>Aandhakkaram</h1><p>A Kerala tharavadu horror experience<br>Find five lost lamps and uncover the mystery.</p><p>Use the left joystick to move and the right joystick to look around.</p><button class="mainBtn" id="startBtn">ENTER THE THARAVADU</button></div></div>
-<div id="pauseScreen"><div class="panel"><h1>Paused</h1><p>The night is waiting.</p><button class="mainBtn" id="resumeBtn">RESUME</button></div></div>
-<div id="rotate">⟳<br><br>Please rotate your phone to landscape mode to play Aandhakkaram.</div>
+<div id="moveBase"><span class="arrow u">▲</span><span class="arrow d">▼</span><span class="arrow l">◀</span><span class="arrow r">▶</span><div class="knob" id="moveKnob"></div></div>
+<div id="lookBase"><span class="arrow u">▲</span><span class="arrow d">▼</span><span class="arrow l">◀</span><span class="arrow r">▶</span><div class="knob" id="lookKnob"></div></div>
+<button class="action" id="sprint">➤</button><button class="action" id="torch">◉</button><button class="action" id="crouch">♟</button><button class="action" id="interact">✋</button>
+<div id="hint">Explore the tharavadu. Find the hidden key.</div><div id="health"><span></span></div><div id="counter">KEYS&nbsp; <b id="keys">0</b> / 3</div>
+<div class="overlay" id="start"><div class="panel"><h1>Aandhakkaram</h1><p>THE OLD THARAVADU<br>Explore the complete ancestral house, courtyard, kitchen, store room and secret cellar. Find three keys.</p><p>Landscape mode recommended. Left joystick: move · Right joystick: look · Hand: interact.</p><button class="main" id="enter">ENTER THE THARAVADU</button></div></div>
+<div class="overlay" id="pauseScreen"><div class="panel"><h1>Paused</h1><p>The house is silent… for now.</p><button class="main" id="resume">RESUME</button></div></div>
+<div id="rotate">⟳<br><br>Rotate your phone to landscape mode.</div>
 
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const canvas=document.querySelector('#game');
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
-
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x030807);
-scene.fog=new THREE.FogExp2(0x08100d,.027);
-const camera=new THREE.PerspectiveCamera(67,innerWidth/innerHeight,.1,180);
-camera.position.set(0,1.65,9);
-
-const hemi=new THREE.HemisphereLight(0x70808a,0x15100a,1.0); scene.add(hemi);
-const moon=new THREE.DirectionalLight(0x9ca9bd,1.2); moon.position.set(-8,14,5); moon.castShadow=true; moon.shadow.mapSize.set(1024,1024); scene.add(moon);
-const warm=new THREE.PointLight(0xff9b42,35,17); warm.position.set(0,3.2,-8); scene.add(warm);
-const redLight=new THREE.PointLight(0x9d0715,13,9); redLight.position.set(0,1.5,-13); scene.add(redLight);
-
-const mat=(color,rough=.9,metal=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-const groundMat=mat(0x202522), laterite=mat(0x40372c), wood=mat(0x24160f), darkWood=mat(0x120d0a), roofMat=mat(0x29201a), plaster=mat(0x55483a), stone=mat(0x343a35), leaf=mat(0x12251a), gold=mat(0x9b642a,.5,.35);
-function box(w,h,d,m,x,y,z,cast=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o;}
-function cylinder(rt,rb,h,m,x,y,z,seg=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o;}
-function roof(x,z,w,d,y){const g=new THREE.Group();const a=new THREE.Mesh(new THREE.BoxGeometry(w,.22,d),roofMat);a.position.y=y;g.add(a);for(let i=-1;i<=1;i++){const r=new THREE.Mesh(new THREE.BoxGeometry(w+.4,.12,.12),darkWood);r.position.set(0,y-.13,i*d/3);g.add(r);}g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});scene.add(g);return g;}
-
-// Courtyard and stone path
-box(100,.3,100,groundMat,0,-.25,0,false);
-for(let i=0;i<9;i++) for(let j=0;j<7;j++){
- const tile=box(2.3,.035,2.3,mat(i%2?0x252b27:0x30332e),-9+i*2.3,-.07,-2-j*2.3,false);
-}
-for(let i=0;i<20;i++){const peb=cylinder(.08,.12,.05,stone,Math.random()*24-12,-.05,Math.random()*-25+2,6);peb.rotation.x=Math.PI/2;}
-
-// Main Kerala tharavadu: raised plinth, walls, verandah, tiled roof
-box(17,.9,10,laterite,0,.25,-13);
-box(16,4.4,9,plaster,0,2.8,-13);
-box(17,.35,10,darkWood,0,5.05,-13);
-roof(0,-13,19,12,6.15);
-box(18,.35,2,wood,0,1.25,-8.15);
-for(let x=-7.5;x<=7.5;x+=2.5){
- cylinder(.16,.2,3.6,wood,x,3.05,-7.9,10);
-}
-for(let x of [-5.7,-2.8,2.8,5.7]){
- box(1.1,1.5,darkWood,x,2.7,-8.39);
- box(.72,1.15,0.08,mat(0x9b5827,.4),x,2.75,-8.43);
- const glow=new THREE.PointLight(0xffa34e,2.5,4);glow.position.set(x,2.8,-8.1);scene.add(glow);
-}
-box(2.1,2.7,darkWood,0,2.5,-8.42);
-box(1.6,2.35,wood,0,2.45,-8.48);
-box(.08,2.3,gold,.83,2.45,-8.55);
-box(.08,2.3,gold,-.83,2.45,-8.55);
-for(let i=0;i<5;i++) box(3.2,.22,1.2,stone,0,.2-i*.02,-6.2-i*.85);
-
-// Verandah side wings and boundary wall
-for(const s of [-1,1]){
- box(5,3.6,7,plaster,s*11,1.7,-13);
- roof(s*11,-13,6,8,3.65);
- box(.35,2.6,18,laterite,s*17,.8,-4);
-}
-
-// Well
-cylinder(1.5,1.7,1.2,stone,-7,.55,1,24);
-cylinder(1.12,1.3,.15,darkWood,-7,1.2,1,24);
-cylinder(.88,.95,.08,mat(0x080e10,.2),-7,1.3,1,24);
-const water=new THREE.Mesh(new THREE.CircleGeometry(.86,32),new THREE.MeshStandardMaterial({color:0x101f23,roughness:.15,metalness:.3}));water.rotation.x=-Math.PI/2;water.position.set(-7,1.32,1);scene.add(water);
-box(.18,3, .18,wood,-8.7,2.1,1);
-box(.18,3,.18,wood,-5.3,2.1,1);
-box(3.8,.18,.18,wood,-7,3.55,1);
-cylinder(.06,.06,2,wood,-7,2.7,1,8).rotation.z=Math.PI/2;
-
-// Trees with trunks and leafy crowns
-function tree(x,z,h){
- cylinder(.35,.55,h,wood,x,h/2-.1,z,9);
- for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35+Math.random()*.7,1),leaf);l.position.set(x+(Math.random()-.5)*2,h*.68+(Math.random()-.5)*1.8,z+(Math.random()-.5)*2);l.scale.set(1,1.15,1);l.castShadow=true;scene.add(l);}
-}
-tree(-13,-2,8);tree(14,-3,9);tree(-12,-18,10);tree(13,-20,11);tree(5,8,8);tree(-3,12,9);
-for(let i=0;i<18;i++){const x=(Math.random()-.5)*35,z=(Math.random()-.5)*30; if(Math.abs(x)>9){const p=new THREE.Mesh(new THREE.ConeGeometry(.5,1.8,5),leaf);p.position.set(x,.8,z);p.castShadow=true;scene.add(p);}}
-
-// Hanging oil lamps
-function lamp(x,y,z){
- cylinder(.035,.035,.7,darkWood,x,y+.45,z,8);
- const bowl=new THREE.Mesh(new THREE.ConeGeometry(.35,.22,12),gold);bowl.position.set(x,y,z);bowl.rotation.x=Math.PI;scene.add(bowl);
- const flame=new THREE.Mesh(new THREE.SphereGeometry(.12,10,10),new THREE.MeshBasicMaterial({color:0xffa13b}));flame.scale.set(.7,1.7,.7);flame.position.set(x,y+.2,z);scene.add(flame);
- const light=new THREE.PointLight(0xff8a32,5,8);light.position.set(x,y+.4,z);scene.add(light);
-}
-lamp(-5,4.5,-7.5);lamp(7,4.2,-7.5);lamp(0,5.2,-3);
-
-// Kolam pattern in the front courtyard
-const kolamMat=new THREE.MeshBasicMaterial({color:0xb9b7aa});
-for(let r=0;r<4;r++){
- const ring=new THREE.Mesh(new THREE.RingGeometry(1.05+r*.28,1.08+r*.28,64),kolamMat);ring.rotation.x=-Math.PI/2;ring.position.set(1,.012+r*.0001,-.2);scene.add(ring);
-}
-for(let i=0;i<8;i++){const a=i*Math.PI/4;const dot=new THREE.Mesh(new THREE.CircleGeometry(.07,10),kolamMat);dot.rotation.x=-Math.PI/2;dot.position.set(1+Math.cos(a)*1.65,.02,-.2+Math.sin(a)*1.65);scene.add(dot);}
-
-// Five collectible lamps
-const collectibles=[];
-for(let i=0;i<5;i++){
- const x=[-11,9,-4,5,0][i], z=[-2,-17,-22,3,-5][i];
- const group=new THREE.Group();group.position.set(x,.7,z);
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.15,.25,.38,10),gold);group.add(body);
- const flame=new THREE.Mesh(new THREE.SphereGeometry(.11,10,10),new THREE.MeshBasicMaterial({color:0xffb34f}));flame.position.y=.28;group.add(flame);
- const glow=new THREE.PointLight(0xff9a36,1.8,4);glow.position.y=.4;group.add(glow);
- scene.add(group);collectibles.push(group);
-}
-
-// A distant shadow apparition: stylized, non-graphic ghost silhouette
-const ghost=new THREE.Group();
-const ghostMat=new THREE.MeshStandardMaterial({color:0x070a09,roughness:1});
-const robe=new THREE.Mesh(new THREE.ConeGeometry(.72,2.4,9),ghostMat);robe.position.y=1.2;ghost.add(robe);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,12),ghostMat);head.position.y=2.55;ghost.add(head);
-const eyeMat=new THREE.MeshBasicMaterial({color:0x9f111b});
-for(const x of [-.14,.14]){const e=new THREE.Mesh(new THREE.SphereGeometry(.045,8,8),eyeMat);e.position.set(x,2.58,.34);ghost.add(e);}
-ghost.position.set(4,0,-19);scene.add(ghost);
-
-// Rain-like atmosphere particles
-const rainCount=500, rainGeo=new THREE.BufferGeometry(), rainPos=new Float32Array(rainCount*3);
-for(let i=0;i<rainCount;i++){rainPos[i*3]=(Math.random()-.5)*45;rainPos[i*3+1]=Math.random()*18;rainPos[i*3+2]=(Math.random()-.5)*45;}
-rainGeo.setAttribute('position',new THREE.BufferAttribute(rainPos,3));
-const rain=new THREE.Points(rainGeo,new THREE.PointsMaterial({color:0x9aa6a3,size:.035,transparent:true,opacity:.32}));scene.add(rain);
-
-// Player and controls
-const player={x:0,z:8,yaw:0,pitch:0,speed:4.1,crouch:false,sprint:false,health:100};
-let started=false,paused=false,items=0,flashlight=false,lastTime=0,ghostTimer=0;
-const move={x:0,y:0},look={x:0,y:0};
-function bindStick(baseId,knobId,state){
- const base=document.getElementById(baseId),knob=document.getElementById(knobId);let active=null,rect=null;
- function set(e){const dx=e.clientX-rect.left-rect.width/2,dy=e.clientY-rect.top-rect.height/2,max=rect.width*.34,len=Math.hypot(dx,dy),scale=Math.min(1,max/(len||1));state.x=dx*scale/max;state.y=dy*scale/max;knob.style.transform=`translate(${state.x*max}px,${state.y*max}px)`;}
- base.addEventListener('pointerdown',e=>{e.preventDefault();active=e.pointerId;rect=base.getBoundingClientRect();base.setPointerCapture(active);set(e);});
- base.addEventListener('pointermove',e=>{if(e.pointerId===active)set(e);});
- function end(e){if(e.pointerId!==active)return;active=null;state.x=state.y=0;knob.style.transform='translate(0,0)';}
- base.addEventListener('pointerup',end);base.addEventListener('pointercancel',end);
-}
-bindStick('moveBase','moveKnob',move);bindStick('lookBase','lookKnob',look);
-document.querySelector('#sprint').addEventListener('pointerdown',e=>{e.preventDefault();player.sprint=true;});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>document.querySelector('#sprint').addEventListener(ev,()=>player.sprint=false));
-document.querySelector('#crouch').addEventListener('pointerdown',()=>player.crouch=!player.crouch);
-document.querySelector('#vision').addEventListener('pointerdown',()=>{flashlight=!flashlight;document.querySelector('#vision').style.borderColor=flashlight?'#e1b45b':'rgba(255,255,255,.42)';});
-const torch=new THREE.SpotLight(0xd8e3d4,0,28,Math.PI/7,.45,1.3);scene.add(torch);scene.add(torch.target);
-document.querySelector('#interact').addEventListener('pointerdown',()=>{
- let nearest=-1,dist=2.3;
- collectibles.forEach((o,i)=>{if(!o.visible)return;const d=Math.hypot(o.position.x-player.x,o.position.z-player.z);if(d<dist){dist=d;nearest=i;}});
- if(nearest>=0){collectibles[nearest].visible=false;items++;document.querySelector('#itemCount').textContent=items;document.querySelector('#hint').textContent=items===5?'All five lamps found. The tharavadu remembers.':'A lost lamp has been found.';}
- else document.querySelector('#hint').textContent='Nothing close enough to interact with.';
-});
-function pause(v){paused=v;document.querySelector('#pauseScreen').style.display=v?'flex':'none';}
-document.querySelector('#pause').onclick=()=>pause(true);
-document.querySelector('#resumeBtn').onclick=()=>pause(false);
-document.querySelector('#startBtn').onclick=async()=>{
- try{if(screen.orientation?.lock)await screen.orientation.lock('landscape');}catch(e){}
- document.querySelector('#startScreen').style.display='none';started=true;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x030706);scene.fog=new THREE.FogExp2(0x09110d,.019);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,180);
+const hemi=new THREE.HemisphereLight(0x7d8b94,0x21170e,1.0);scene.add(hemi);
+const moon=new THREE.DirectionalLight(0xa7b5c2,1.3);moon.position.set(-10,18,10);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);scene.add(moon);
+const ambient=new THREE.PointLight(0xffa04a,32,25);ambient.position.set(0,4,-8);scene.add(ambient);
+const mats={
+ ground:new THREE.MeshStandardMaterial({color:0x252a25,roughness:.96}),
+ laterite:new THREE.MeshStandardMaterial({color:0x554638,roughness:1}),
+ plaster:new THREE.MeshStandardMaterial({color:0x655745,roughness:.94}),
+ wood:new THREE.MeshStandardMaterial({color:0x29180f,roughness:.8}),
+ wood2:new THREE.MeshStandardMaterial({color:0x402719,roughness:.8}),
+ roof:new THREE.MeshStandardMaterial({color:0x34251d,roughness:1}),
+ stone:new THREE.MeshStandardMaterial({color:0x454b44,roughness:.95}),
+ dark:new THREE.MeshStandardMaterial({color:0x090b09,roughness:1}),
+ brass:new THREE.MeshStandardMaterial({color:0x9b6b32,metalness:.55,roughness:.42}),
+ leaf:new THREE.MeshStandardMaterial({color:0x17291b,roughness:1}),
+ water:new THREE.MeshStandardMaterial({color:0x102226,roughness:.18,metalness:.3}),
+ red:new THREE.MeshStandardMaterial({color:0x4d090f,roughness:.8})
 };
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
-
-const clock=new THREE.Clock();
-function animate(){
- requestAnimationFrame(animate);
- const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
- if(started&&!paused){
-   player.yaw-=look.x*dt*2.3;
-   player.pitch=THREE.MathUtils.clamp(player.pitch+look.y*dt*1.6,-.45,.45);
-   const forward=move.y,side=move.x;
-   const speed=player.crouch?1.8:(player.sprint?6.4:player.speed);
-   player.x+=(-Math.sin(player.yaw)*forward+Math.cos(player.yaw)*side)*speed*dt;
-   player.z+=(-Math.cos(player.yaw)*forward-Math.sin(player.yaw)*side)*speed*dt;
-   player.x=THREE.MathUtils.clamp(player.x,-15.5,15.5);player.z=THREE.MathUtils.clamp(player.z,-24,15);
-   camera.position.set(player.x,player.crouch?1.05:1.65,player.z);
-   camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
-   torch.position.copy(camera.position);torch.position.y-=.12;
-   const dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);
-   torch.target.position.copy(camera.position).add(dir.multiplyScalar(8));torch.intensity=flashlight?3.2:0;
-   collectibles.forEach((o,i)=>{if(o.visible){o.position.y=.7+Math.sin(t*2+i)*.12;o.rotation.y=t*.55;}});
-   ghostTimer+=dt;
-   const d=Math.hypot(ghost.position.x-player.x,ghost.position.z-player.z);
-   if(d<15){const dx=player.x-ghost.position.x,dz=player.z-ghost.position.z;ghost.position.x+=dx*.018;ghost.position.z+=dz*.018;ghost.lookAt(player.x,1,player.z);}
-   else {ghost.position.x=4+Math.sin(t*.22)*2;ghost.position.z=-19+Math.cos(t*.2)*1.5;}
-   ghost.position.y=.05+Math.sin(t*1.3)*.12;
-   // Ambient lamp flicker
-   warm.intensity=32+Math.sin(t*7)*2+Math.sin(t*13)*1.2;
-   const pos=rain.geometry.attributes.position;
-   for(let i=0;i<rainCount;i++){pos.array[i*3+1]-=dt*9;if(pos.array[i*3+1]<0)pos.array[i*3+1]=18;}
-   pos.needsUpdate=true;
- }
- renderer.render(scene,camera);
+function add(geo,material,x,y,z,cast=true){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;scene.add(o);return o}
+function B(w,h,d,m,x,y,z){return add(new THREE.BoxGeometry(w,h,d),m,x,y,z)}
+function C(rt,rb,h,m,x,y,z,n=12){return add(new THREE.CylinderGeometry(rt,rb,h,n),m,x,y,z)}
+function light(x,y,z,color=0xffa04c,intensity=4,range=8){const l=new THREE.PointLight(color,intensity,range);l.position.set(x,y,z);scene.add(l);return l}
+function roof(x,z,w,d,y){
+ const g=new THREE.Group();const slab=new THREE.Mesh(new THREE.BoxGeometry(w,.24,d),mats.roof);slab.position.y=y;g.add(slab);
+ for(let k=-1;k<=1;k++){let beam=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.14,.14),mats.wood);beam.position.set(0,y-.15,k*d/3);g.add(beam)}
+ g.position.set(x,0,z);g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g)
 }
+function pillar(x,z,h=3.5){C(.16,.21,h,mats.wood,x,h/2,z,10);C(.23,.23,.18,mats.brass,x,.22,z,10);C(.22,.22,.16,mats.brass,x,h-.12,z,10)}
+function lamp(x,y,z){C(.035,.035,.6,mats.wood,x,y+.35,z,8);C(.28,.35,.18,mats.brass,x,y,z,12);const f=add(new THREE.SphereGeometry(.11,10,10),new THREE.MeshBasicMaterial({color:0xffa63c}),x,y+.2,z);f.scale.y=1.7;light(x,y+.35,z,0xff9b3d,5,9)}
+function doorFrame(x,y,z,w=1.6,h=2.5){B(.16,h,.2,mats.wood,x-w/2,y+h/2,z);B(.16,h,.2,mats.wood,x+w/2,y+h/2,z);B(w+.16,.2,.22,mats.wood,x,y+h,z)}
+// Site and compound
+B(80,.3,80,mats.ground,0,-.25,0);
+for(let x=-20;x<=20;x+=4){B(.22,1.5, .3,mats.laterite,x,.55,-23);B(.22,1.5,.3,mats.laterite,x,.55,23)}
+B(42,.25,.35,mats.laterite,0,.55,-23);B(42,.25,.35,mats.laterite,0,.55,23);
+B(.35,.25,46,mats.laterite,-21,.55,0);B(.35,.25,46,mats.laterite,21,.55,0);
+// Main nalukettu: 4 wings around an open central nadumuttam. Interior bounds x +/-8, z -14 to 2.
+const wallH=4.2, floorY=.18;
+// north wing with central entry gap
+B(18,.55,5,mats.laterite,0,0,-14.5);
+B(18,wallH, .38,mats.plaster,0,2.35,-17);
+B(5,wallH,.38,mats.plaster,-6.5,2.35,-11.5);B(5,wallH,.38,mats.plaster,6.5,2.35,-11.5);
+B(5,wallH,.38,mats.plaster,-6.5,2.35,-2.5);B(5,wallH,.38,mats.plaster,6.5,2.35,-2.5);
+// East and west wings, with inner doors
+B(.38,wallH,9,mats.plaster,-8,2.35,-7);
+B(.38,wallH,9,mats.plaster,8,2.35,-7);
+B(5,.45,5,mats.laterite,-10.5,0,-7);B(5,.45,5,mats.laterite,10.5,0,-7);
+// South wing split around main entry
+B(6,wallH,.38,mats.plaster,-5,2.35,2);B(6,wallH,.38,mats.plaster,5,2.35,2);
+B(18,.55,5,mats.laterite,0,0,4.5);
+// Roof perimeter and tiled layered eaves
+roof(0,-14.5,20,7,4.65);roof(-8,-7,7,17,4.65);roof(8,-7,7,17,4.65);roof(0,2,20,7,4.65);
+// central open courtyard floor, pillars and thulasi
+B(11,.16,11,mats.stone,0,.04,-7);
+for(let x of [-6,6])for(let z of [-13,-1])pillar(x,z,3.6);
+for(let x of [-3,0,3]){pillar(x,-13,3.4);pillar(x,-1,3.4)}
+// Main poomukham verandah
+B(20,.25,3,mats.wood,0,.36,5.2);
+for(let x=-9;x<=9;x+=3){pillar(x,6.2,3.2)}
+roof(0,5.8,22,4.5,3.75);
+for(let i=0;i<4;i++)B(4,.15,1.1,mats.stone,0,.18+i*.18,8.1+i*1.05);
+// Ornamental carved door panels at entry
+doorFrame(0,0,2.05,2.2,2.8);
+B(1.8,2.65,.12,mats.wood2,0,1.35,2.15);
+for(let y=.45;y<2.55;y+=.45){B(1.55,.045,.04,mats.brass,0,y,2.07)}
+for(let x of [-.55,.55])C(.045,.045,2.1,mats.brass,x,1.35,2.05,8);
+// Room partitions in four wings, openings retained
+// West wing: family room + ara (store room)
+B(.2,3.7,6,mats.wood,-5.3,2,-7.3);B(4.8,3.7,.2,mats.wood,-5.5,2,-8.2);
+B(4.8,3.7,.2,mats.wood,-5.5,2,-3.2);
+doorFrame(-5.1,0,-8.1,1.1,2.2);
+// East wing: kitchen + dining room
+B(.2,3.7,6,mats.wood,5.3,2,-7.3);B(4.8,3.7,.2,mats.wood,5.5,2,-8.2);
+B(4.8,3.7,.2,mats.wood,5.5,2,-3.2);
+doorFrame(5.1,0,-8.1,1.1,2.2);
+// South inner wing: bedrooms and corridor
+B(5.5,3.6,.18,mats.wood,-5,2,-.1);B(5.5,3.6,.18,mats.wood,5,2,-.1);
+B(.18,3.6,4,mats.wood,-2.2,2,1.3);B(.18,3.6,4,mats.wood,2.2,2,1.3);
+doorFrame(-5,0,-.15,1.2,2.2);doorFrame(5,0,-.15,1.2,2.2);
+// Interior room floors and ceilings
+B(4.7,.12,5.6,mats.wood2,-5.5,.28,-7.2);B(4.7,.12,5.6,mats.wood2,5.5,.28,-7.2);
+B(5,.12,4,mats.wood2,-5, .28,1);B(5,.12,4,mats.wood2,5,.28,1);
+// Kitchen: traditional hearth, shelves, pots
+B(2.8,.65,1.1,mats.laterite,5.6,.65,-9.2);C(.38,.12,.18,mats.dark,5.6,1.02,-9.2,20);
+B(3.8,.16,.3,mats.wood,5.6,2.8,-10.8);
+for(let i=0;i<4;i++){C(.22,.28,.32,mats.brass,4.2+i*.9,1.0,-8.7,12)}
+// Dining room long wooden table and stools
+B(2.7,.18,1.15,mats.wood,5.5,.95,-5.3);
+for(let x of [4.5,6.5])for(let z of [-6,-4.6])B(.16,.85,.16,mats.wood,x,.5,z);
+// Ara / storage shelves and trunks
+for(let y of [1.2,2.2,3.1])B(3.5,.13,.45,mats.wood,-5.5,y,-9.5);
+for(let i=0;i<5;i++){C(.22,.22,.5,mats.brass,-6.7+i*.6,1.55,-9.25,10)}
+B(2.1,.85,1.1,mats.wood,-5.5,.72,-5.2);B(2.1,.12,1.1,mats.brass,-5.5,1.18,-5.2);
+// Bedrooms: cots, chests, oil lamps
+for(let x of [-5,5]){
+ B(2.5,.28,1.4,mats.wood,x,.65,.9);B(2.3,.12,1.25,mats.plaster,x,.85,.9);
+ B(.7,.55,.55,mats.wood,x+1.6,.55,1.7);
+ lamp(x,2.2,1.6);
+}
+// Nadumuttam rainwater drain, tulasi thara
+C(.42,.35,.45,mats.laterite,0,.35,-7,8);C(.25,.22,.08,mats.brass,0,.62,-7,8);
+const tulasi=add(new THREE.ConeGeometry(.22,.8,7),mats.leaf,0,1.05,-7);
+B(1.2,.1,1.2,mats.laterite,0,.1,-7);
+// carved wooden ceiling beams
+for(let z=-15;z<=-11;z+=1.2)B(18,.16,.14,mats.wood,0,4.3,z);
+for(let x of [-8,-5,5,8])B(.14,.16,15,mats.wood,x,4.3,-7);
+// Staircase to attic, side of hall
+for(let i=0;i<9;i++)B(1.5,.22,.5,mats.wood,-7.1,.3+i*.23,1.4-i*.43);
+const atticDoor=B(1.1,2.3,.12,mats.dark,-7.1,2.6,-2.6);
+// Hidden cellar entrance and descending steps outside rear
+B(3,.18,2,mats.laterite,0,.15,-20);
+for(let i=0;i<7;i++)B(2.5,.18,.65,mats.stone,0,-.05-i*.22,-19-i*.62);
+B(2.8,.2,.25,mats.wood,0,-1.4,-23.2);
+// well and pond
+C(1.45,1.65,1.2,mats.stone,-13,.6,3,24);C(1.12,1.28,.13,mats.wood,-13,1.25,3,24);
+add(new THREE.CircleGeometry(.9,32),mats.water,-13,1.33,3).rotation.x=-Math.PI/2;
+for(let x of [-14.7,-11.3])B(.18,3,.18,mats.wood,x,2.4,3);B(3.7,.18,.18,mats.wood,-13,3.8,3);
+B(7,.3,4,mats.laterite,14,.1,-8);B(6,.08,3,mats.water,14,.3,-8);
+for(let i=0;i<7;i++){const lily=add(new THREE.CircleGeometry(.22,12),mats.leaf,12.2+Math.random()*3,.36,-9+Math.random()*2);lily.rotation.x=-Math.PI/2}
+// Padippura gateway and compound gate
+for(let x of [-4,4]){B(.55,3,.55,mats.laterite,x,1.5,18);roof(x,18,2,1.5,3.2)}
+B(8,.2,.25,mats.wood,0,2.8,18);for(let x=-3.5;x<=3.5;x+=.5)B(.08,2.1,.1,mats.wood,x,1.1,18);
+B(10,.3,3,mats.stone,0,.1,20);
+// Sacred grove, trees and plants
+function tree(x,z,h){C(.3,.45,h,mats.wood,x,h/2,z,9);for(let i=0;i<7;i++){const crown=add(new THREE.IcosahedronGeometry(1.2+Math.random(),1),mats.leaf,x+(Math.random()-.5)*2,h*.68+(Math.random()-.5)*1.6,z+(Math.random()-.5)*2);crown.scale.y=1.2}}
+for(const [x,z,h] of [[-17,-4,9],[-17,10,11],[17,8,10],[17,-18,12],[-12,-21,10],[12,-22,11],[-2,22,9],[8,23,10]])tree(x,z,h);
+for(let i=0;i<28;i++){const x=(Math.random()-.5)*36,z=(Math.random()-.5)*40;const p=add(new THREE.ConeGeometry(.35+Math.random()*.3,1.1,6),mats.leaf,x,.55,z);p.rotation.z=(Math.random()-.5)*.3}
+// Kolam: concentric geometry and petals in open courtyard
+const white=new THREE.MeshBasicMaterial({color:0xc4c0ae});
+for(let r=0;r<4;r++){const ring=add(new THREE.RingGeometry(.65+r*.25,.69+r*.25,64),white,0,.15,-7);ring.rotation.x=-Math.PI/2}
+for(let i=0;i<12;i++){const a=i*Math.PI/6;const petal=add(new THREE.CircleGeometry(.2,16),white,Math.cos(a)*1.35,.16,-7+Math.sin(a)*1.35);petal.rotation.x=-Math.PI/2;petal.scale.set(.7,1.5,1)}
+// Lamps around house
+lamp(-7,3.2,-10);lamp(7,3.2,-10);lamp(-8,3.1,0);lamp(8,3.1,0);lamp(0,3.4,5.7);lamp(-13,2.8,3);
+// Hanging brass bell
+C(.08,.08,.9,mats.brass,0,3.7,6,8);C(.25,.16,.2,mats.brass,0,3.2,6,12);
+// Hidden key objects
+const keyObjects=[];
+for(let i=0;i<3;i++){const g=new THREE.Group();g.position.set([-5.5,5.7,0][i],.8,[-7.2,-7.2,-19.5][i]);const ring=add(new THREE.TorusGeometry(.19,.045,8,18),mats.brass,0,0,0);g.add(ring);const shaft=add(new THREE.BoxGeometry(.07,.48,.07),mats.brass,0,-.25,0);g.add(shaft);scene.add(g);keyObjects.push(g)}
+// Distant eerie figure in the grove, kept as a shadow silhouette
+const shade=new THREE.Group();const robe=add(new THREE.ConeGeometry(.65,2.3,8),mats.dark,0,1.15,0);shade.add(robe);const skull=add(new THREE.SphereGeometry(.32,12,12),mats.dark,0,2.45,0);shade.add(skull);shade.position.set(14,0,-18);scene.add(shade);
+// Light fog particles
+const n=420,positions=new Float32Array(n*3);for(let i=0;i<n;i++){positions[i*3]=(Math.random()-.5)*45;positions[i*3+1]=Math.random()*10;positions[i*3+2]=(Math.random()-.5)*48}
+const fogGeo=new THREE.BufferGeometry();fogGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));const motes=new THREE.Points(fogGeo,new THREE.PointsMaterial({color:0x9ba7a0,size:.045,transparent:true,opacity:.25}));scene.add(motes);
+
+
+// --- Detailed traditional Kerala interior furnishing pass ---
+function framedPicture(x,y,z,rot=0){
+  const frame=B(.82,.72,.09,mats.wood,x,y,z);
+  const art=B(.68,.58,.025,mats.red,x,y,z-.055);
+  frame.rotation.y=rot; art.rotation.y=rot;
+  const inner=B(.46,.38,.02,mats.brass,x,y,z-.075);inner.rotation.y=rot;
+}
+function cot(x,z,rot=0){
+  const g=new THREE.Group();
+  const base=new THREE.Mesh(new THREE.BoxGeometry(2.35,.22,1.25),mats.wood2);base.position.y=.72;g.add(base);
+  const mattress=new THREE.Mesh(new THREE.BoxGeometry(2.18,.18,1.1),mats.plaster);mattress.position.y=.91;g.add(mattress);
+  for(const xx of [-1,1])for(const zz of [-.48,.48]){
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,.68,8),mats.wood);leg.position.set(xx*1.03,.34,zz);g.add(leg);
+  }
+  const head=new THREE.Mesh(new THREE.BoxGeometry(2.35,.65,.13),mats.wood);head.position.set(0,1.05,-.58);g.add(head);
+  const pillow=new THREE.Mesh(new THREE.BoxGeometry(.65,.13,.42),mats.plaster);pillow.position.set(0,1.08,-.32);g.add(pillow);
+  g.position.set(x,0,z);g.rotation.y=rot;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);
+}
+function cupboard(x,z,rot=0){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.35,2.45,.62),mats.wood);body.position.y=1.25;g.add(body);
+  for(const xx of [-.32,.32]){
+    const panel=new THREE.Mesh(new THREE.BoxGeometry(.55,2.1,.045),mats.wood2);panel.position.set(xx,1.25,.34);g.add(panel);
+    const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),mats.brass);knob.position.set(xx+.18,1.25,.4);g.add(knob);
+  }
+  for(const yy of [.2,2.45]){const trim=new THREE.Mesh(new THREE.BoxGeometry(1.5,.12,.72),mats.brass);trim.position.y=yy;g.add(trim)}
+  g.position.set(x,0,z);g.rotation.y=rot;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);
+}
+function stool(x,z){
+  C(.42,.42,.16,mats.wood,x,.55,z,12);
+  for(let a=0;a<4;a++){const ang=a*Math.PI/2;C(.055,.07,.48,mats.wood,x+Math.cos(ang)*.28,.29,z+Math.sin(ang)*.28,8)}
+}
+function brassUrn(x,y,z,scale=1){
+  const urn=C(.24*scale,.34*scale,.55*scale,mats.brass,x,y,z,16);
+  C(.13*scale,.13*scale,.08*scale,mats.wood2,x,y+.29*scale,z,12);
+}
+function addInteriorDetails(){
+  // West family room: cot, storage chest, cupboards, framed ancestral portraits
+  cot(-5.7,-6.7);
+  cupboard(-7.1,-9.5);
+  B(1.55,.62,.8,mats.wood,-4.1,.62,-9.2);
+  B(1.62,.12,.86,mats.brass,-4.1,.98,-9.2);
+  framedPicture(-5.6,2.65,-10.72);
+  framedPicture(-7.25,2.55,-4.3,Math.PI/2);
+  brassUrn(-7.1,.65,-6.1,.9);brassUrn(-4.2,.65,-6.1,.8);
+  // East kitchen: firewood, clay pots, hanging utensils and shelves
+  for(let i=0;i<5;i++){
+    const pot=C(.16+i*.012,.22+i*.012,.38,mats.laterite,4.25+i*.55,.55,-9.7,12);
+    C(.12,.12,.06,mats.wood2,4.25+i*.55,.77,-9.7,12);
+  }
+  for(let i=0;i<4;i++){
+    B(.08,.75,.08,mats.wood,4.3+i*.78,2.2,-10.65);
+    C(.12,.12,.12,mats.brass,4.3+i*.78,1.85,-10.65,10);
+  }
+  B(2.7,.12,.45,mats.wood2,5.6,2.3,-10.4);
+  brassUrn(6.9,.55,-9.5,1.2);
+  // Dining corner: long plank table, benches, brass serving vessels
+  B(3.2,.18,1.1,mats.wood2,5.4,.85,-4.8);
+  for(const x of [4.1,6.7])for(const z of [-5.15,-4.45])B(.12,.72,.12,mats.wood,x,.42,z);
+  for(let i=0;i<3;i++)brassUrn(4.6+i*.75,1.05,-4.8,.48);
+  // South bedrooms: traditional cots and cupboards
+  cot(-5,.4);cupboard(-7.1,1.25);
+  cot(5,.4);cupboard(7.1,1.25);
+  framedPicture(-5,2.5,-.72);framedPicture(5,2.5,-.72);
+  // Brass lamps, low stools, woven mats and small side tables
+  for(const [x,z] of [[-6.9,-5.2],[-4.2,-5.2],[4.2,-6.2],[6.8,-6.2],[-6.5,1.8],[6.5,1.8]]){
+    stool(x,z);brassUrn(x,.85,z,.65);
+  }
+  // Traditional wooden rafters and decorative wall trim
+  for(const z of [-10.1,-7.5,-4.8])B(4.4,.08,.08,mats.brass,-5.5,3.65,z);
+  for(const z of [-10.1,-7.5,-4.8])B(4.4,.08,.08,mats.brass,5.5,3.65,z);
+  // Poomukham: carved bench and paired brass nilavilakku
+  B(4,.28,.75,mats.wood2,0,.85,6.0);
+  for(const x of [-1.7,1.7]){C(.09,.12,1.45,mats.brass,x,1.65,5.45,12);C(.36,.08,.13,mats.brass,x,2.42,5.45,16);light(x,2.7,5.45,0xffa044,2.5,5)}
+  // Courtyard drainage channel around nadumuttam
+  for(const [x,z,w,d] of [[-5.9,-7, .08,10.5],[5.9,-7,.08,10.5],[0,-12.3,11.8,.08],[0,-1.7,11.8,.08]]){
+    B(w,.07,d,mats.dark,x,.16,z);
+  }
+  // Old grain sacks in ara
+  for(let i=0;i<3;i++){const sack=add(new THREE.SphereGeometry(.38,12,10),mats.plaster,-6.5+i*.85,.55,-8.2);sack.scale.set(1,.8,.75)}
+}
+addInteriorDetails();
+
+// Player navigation, touch joysticks and interactions
+const player={x:0,z:13,yaw:0,pitch:0,crouch:false,sprint:false};camera.position.set(0,1.65,13);
+const move={x:0,y:0},look={x:0,y:0};let started=false,paused=false,flash=false,keys=0;
+function stick(baseId,knobId,state){const base=document.getElementById(baseId),knob=document.getElementById(knobId);let pid=null,rect;function update(e){const dx=e.clientX-rect.left-rect.width/2,dy=e.clientY-rect.top-rect.height/2,max=rect.width*.34,len=Math.hypot(dx,dy),s=Math.min(1,max/(len||1));state.x=dx*s/max;state.y=dy*s/max;knob.style.transform=`translate(${state.x*max}px,${state.y*max}px)`}base.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;rect=base.getBoundingClientRect();base.setPointerCapture(pid);update(e)});base.addEventListener('pointermove',e=>{if(e.pointerId===pid)update(e)});function end(e){if(e.pointerId!==pid)return;pid=null;state.x=state.y=0;knob.style.transform='translate(0,0)'}base.addEventListener('pointerup',end);base.addEventListener('pointercancel',end)}
+stick('moveBase','moveKnob',move);stick('lookBase','lookKnob',look);
+const sprint=document.querySelector('#sprint');sprint.onpointerdown=e=>{e.preventDefault();player.sprint=true};['pointerup','pointercancel','pointerleave'].forEach(ev=>sprint.addEventListener(ev,()=>player.sprint=false));
+document.querySelector('#crouch').onpointerdown=()=>player.crouch=!player.crouch;
+const torch=new THREE.SpotLight(0xd7e4d7,0,25,Math.PI/7,.5,1.3);scene.add(torch);scene.add(torch.target);
+document.querySelector('#torch').onpointerdown=()=>{flash=!flash;document.querySelector('#torch').style.borderColor=flash?'#e0b25c':'#aaa9'};
+const hint=document.querySelector('#hint');
+document.querySelector('#interact').onpointerdown=()=>{
+ let idx=-1,nearest=2.2;
+ keyObjects.forEach((o,i)=>{if(o.visible){const d=Math.hypot(o.position.x-player.x,o.position.z-player.z);if(d<nearest){nearest=d;idx=i}}});
+ if(idx>=0){keyObjects[idx].visible=false;keys++;document.querySelector('#keys').textContent=keys;hint.textContent=keys===3?'Three keys found. The cellar secret is yours.':'You found an old brass key.'}
+ else if(Math.hypot(player.x,player.z+19)<3){hint.textContent=keys===3?'The cellar door creaks open…':'The cellar is locked. Find all three keys.'}
+ else hint.textContent='Nothing nearby. Search the rooms carefully.';
+};
+function pause(v){paused=v;document.querySelector('#pauseScreen').style.display=v?'flex':'none'}
+document.querySelector('#pause').onclick=()=>pause(true);document.querySelector('#resume').onclick=()=>pause(false);
+document.querySelector('#enter').onclick=async()=>{try{if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}document.querySelector('#start').style.display='none';started=true};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6))});
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+ if(started&&!paused){
+  player.yaw-=look.x*dt*2.25;player.pitch=THREE.MathUtils.clamp(player.pitch+look.y*dt*1.5,-.45,.45);
+  const speed=player.crouch?1.65:player.sprint?6:3.8;
+  const f=move.y,s=move.x;player.x+=(-Math.sin(player.yaw)*f+Math.cos(player.yaw)*s)*speed*dt;player.z+=(-Math.cos(player.yaw)*f-Math.sin(player.yaw)*s)*speed*dt;
+  player.x=THREE.MathUtils.clamp(player.x,-19,19);player.z=THREE.MathUtils.clamp(player.z,-22,22);
+  camera.position.set(player.x,player.crouch?1.05:1.65,player.z);camera.rotation.order='YXZ';camera.rotation.y=player.yaw;camera.rotation.x=player.pitch;
+  torch.position.copy(camera.position);const dir=new THREE.Vector3(0,0,-1).applyEuler(camera.rotation);torch.target.position.copy(camera.position).add(dir.multiplyScalar(9));torch.intensity=flash?3.5:0;
+  keyObjects.forEach((o,i)=>{if(o.visible){o.rotation.y=t*.8;o.position.y=.8+Math.sin(t*2+i)*.12}});
+  shade.position.x=14+Math.sin(t*.2)*1.2;shade.position.y=Math.sin(t*1.3)*.08;
+  ambient.intensity=30+Math.sin(t*6)*2;
+  const a=fogGeo.attributes.position;for(let i=0;i<n;i++){a.array[i*3+1]+=.15*dt;if(a.array[i*3+1]>10)a.array[i*3+1]=0}a.needsUpdate=true;
+ }
+ renderer.render(scene,camera)}
 animate();
 </script>
-</body>
-</html>
+</body></html>
